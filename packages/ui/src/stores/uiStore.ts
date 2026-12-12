@@ -14,6 +14,8 @@ export interface ConfirmDialogState {
 interface UiState {
   /** Whether the recipe drawer is expanded. */
   drawerOpen: boolean;
+  /** Whether the recipe drawer is showing the standalone create form. */
+  recipeCreateOpen: boolean;
   /** Whether the scheduling modal is visible. */
   scheduleModalOpen: boolean;
   /** Which workflow the scheduling modal is running. */
@@ -30,6 +32,8 @@ interface UiState {
   navigate: (action: () => void) => void;
   toggleDrawer: () => void;
   setDrawerOpen: (open: boolean) => void;
+  openRecipeCreate: () => void;
+  closeRecipeCreate: () => void;
   openScheduleModal: (options: {
     mode?: ScheduleModalMode;
     date?: string | null;
@@ -43,6 +47,7 @@ interface UiState {
 
 export const useUiStore = create<UiState>((set, get) => ({
   drawerOpen: true,
+  recipeCreateOpen: false,
   scheduleModalOpen: false,
   scheduleModalMode: "existing",
   scheduleModalDate: null,
@@ -71,6 +76,9 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   toggleDrawer: () => set((state) => ({ drawerOpen: !state.drawerOpen })),
   setDrawerOpen: (open) => set({ drawerOpen: open }),
+
+  openRecipeCreate: () => set({ drawerOpen: true, recipeCreateOpen: true }),
+  closeRecipeCreate: () => set({ recipeCreateOpen: false }),
 
   openScheduleModal: ({
     mode = "existing",

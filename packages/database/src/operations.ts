@@ -95,6 +95,16 @@ export interface CalendarRecipe extends Recipe {
   schedules: RecipeSchedule[];
 }
 
+export interface CreateRecipeWithIngredientsInput {
+  recipe: CreateRecipeInput;
+  ingredients?: NewRecipeIngredientInput[];
+}
+
+export interface CreateRecipeWithIngredientsResult {
+  recipe: Recipe;
+  ingredients: RecipeIngredient[];
+}
+
 export interface CreateRecipeWithScheduleInput {
   recipe: CreateRecipeInput;
   ingredients?: NewRecipeIngredientInput[];
@@ -140,6 +150,45 @@ export async function createRecipe(
     })
     .returning();
   return row;
+}
+
+/**
+ * Atomically creates a recipe together with its initial ingredient set.
+ * Either both are committed or neither is.
+ */
+export async function createRecipeWithIngredients(
+  db: DbExecutor,
+  input: CreateRecipeWithIngredientsInput,
+): Promise<CreateRecipeWithIngredientsResult> {
+  return db.transaction(async (tx) => {
+    const [recipe] = await tx
+      .insert(recipes)
+      .values({
+        name: input.recipe.name,
+        notes: input.recipe.notes ?? null,
+        url: input.recipe.url ?? null,
+        icon: input.recipe.icon ?? "utensils",
+        createdBy: input.recipe.createdBy,
+        updatedBy: input.recipe.updatedBy ?? input.recipe.createdBy,
+      })
+      .returning();
+
+    let ingredients: RecipeIngredient[] = [];
+    if (input.ingredients && input.ingredients.length > 0) {
+      ingredients = await tx
+        .insert(recipeIngredients)
+        .values(
+          input.ingredients.map((ingredient) => ({
+            recipeId: recipe.id,
+            name: ingredient.name,
+            quantity: ingredient.quantity ?? null,
+          })),
+        )
+        .returning();
+    }
+
+    return { recipe, ingredients };
+  });
 }
 
 export async function getRecipeById(

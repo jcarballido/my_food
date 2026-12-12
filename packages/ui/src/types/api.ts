@@ -70,6 +70,15 @@ export interface RecipeWithScheduleInput {
   };
 }
 
+/** Payload used when creating a standalone recipe (without a schedule). */
+export interface RecipeCreateInput {
+  name: string;
+  notes: string | null;
+  url: string | null;
+  icon?: RecipeIconName;
+  ingredients?: Array<{ name: string; quantity: string | null }>;
+}
+
 /** Payload used when updating a recipe. Omitted fields are left untouched. */
 export interface RecipeUpdateInput {
   name?: string;

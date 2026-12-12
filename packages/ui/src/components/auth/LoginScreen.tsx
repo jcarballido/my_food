@@ -11,6 +11,7 @@ import { ThemeToggle } from "../ui/ThemeToggle.js";
  */
 export function LoginScreen() {
   const requestMagicLink = useAuthStore((state) => state.requestMagicLink);
+  const startDemo = useAuthStore((state) => state.startDemo);
   const submitting = useAuthStore((state) => state.submitting);
   const error = useAuthStore((state) => state.error);
   const notice = useAuthStore((state) => state.notice);
@@ -78,6 +79,27 @@ export function LoginScreen() {
 
           <p className="text-center text-xs leading-relaxed text-muted">
             We will email you a link that signs you in. No password required.
+          </p>
+
+          <div className="flex items-center gap-3 pt-1" aria-hidden="true">
+            <span className="h-px flex-1 bg-line" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
+              or
+            </span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <button
+            type="button"
+            className="btn-secondary w-full"
+            onClick={startDemo}
+          >
+            Try the demo
+          </button>
+
+          <p className="text-center text-xs leading-relaxed text-muted">
+            Explore with sample recipes and schedules. Changes are temporary and
+            reset when the app reloads.
           </p>
         </form>
       </div>

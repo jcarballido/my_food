@@ -90,6 +90,14 @@ pnpm dev
 - UI: <http://localhost:5173>
 - API: <http://localhost:3001>
 
+### Demo mode
+
+The sign-in screen includes a **Try the demo** option. Demo mode loads bundled
+sample recipes and uses an in-memory service layer, so the full UI—including
+recipe and schedule CRUD—can be explored without the API, database, or a
+Supabase session. Demo changes are temporary: reloading the app restores the
+sample data, and exiting the demo discards them.
+
 ## Everyday commands
 
 | Command | Description |

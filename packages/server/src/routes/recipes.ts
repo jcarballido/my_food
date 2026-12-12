@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { toApiRecipe, toApiSchedule } from "../schemas/api.js";
 import {
-  recipeBodySchema,
+  recipeCreateBodySchema,
   recipeParamsSchema,
   recipeUpdateSchema,
   recipeWithScheduleBodySchema,
@@ -40,7 +40,7 @@ export async function recipeRoutes(
   });
 
   fastify.post("/api/recipes", async (request, reply) => {
-    const body = recipeBodySchema.safeParse(request.body);
+    const body = recipeCreateBodySchema.safeParse(request.body);
     if (!body.success) return validationError(reply, body.error);
 
     const recipe = await service.createRecipe(body.data, request.authUser!.id);

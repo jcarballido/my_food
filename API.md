@@ -143,13 +143,23 @@ establishes the session itself.
 **`POST /api/recipes` request**
 
 ```json
-{ "name": "Pancakes", "notes": "Sunday brunch", "url": "https://example.com/pancakes", "icon": "utensils" }
+{
+  "name": "Pancakes",
+  "notes": "Sunday brunch",
+  "url": "https://example.com/pancakes",
+  "icon": "utensils",
+  "ingredients": [{ "name": "Flour", "quantity": "1/2 cup" }]
+}
 ```
 
 - `name` required (unique, 1–255 chars).
 - `notes` optional string or `null`.
 - `url` optional HTTP(S) URL or `null`; empty string is normalised to `null`.
 - `icon` optional, one of `utensils`, `fish`, `beef`, `egg`; defaults to `utensils`.
+- `ingredients` optional; when supplied, the recipe and its ingredients are created
+  atomically. A failure in either part commits neither. The response `recipe.ingredients`
+  contains the saved ingredients.
+- A duplicate name yields 409 and no recipe or ingredients are committed.
 
 **`POST /api/recipes/with-schedule` request**
 

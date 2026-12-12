@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { recipeService } from "../services/index.js";
 import { ApiError } from "../services/api.js";
 import { handleSessionError } from "./authStore.js";
-import type { Recipe, RecipeUpdateInput } from "../types/api.js";
+import type { Recipe, RecipeCreateInput, RecipeUpdateInput } from "../types/api.js";
 
 export type LoadStatus = "idle" | "loading" | "ready" | "error";
 
@@ -14,8 +14,12 @@ interface RecipeState {
   selectedRecipeId: string | null;
   /** Id of the recipe currently being mutated, used to disable its controls. */
   mutatingRecipeId: string | null;
+  /** True while a standalone recipe (and its ingredients) is being created. */
+  creating: boolean;
   load: () => Promise<void>;
   select: (recipeId: string | null) => void;
+  /** Creates a recipe without scheduling it. Returns `null` when it failed. */
+  create: (input: RecipeCreateInput) => Promise<Recipe | null>;
   /** Returns the updated recipe, or `null` when the update failed. */
   update: (recipeId: string, changes: RecipeUpdateInput) => Promise<Recipe | null>;
   remove: (recipeId: string) => Promise<boolean>;
@@ -31,6 +35,7 @@ export const useRecipeStore = create<RecipeState>((set, get) => ({
   error: null,
   selectedRecipeId: null,
   mutatingRecipeId: null,
+  creating: false,
 
   load: async () => {
     const id = ++generation;
@@ -56,6 +61,32 @@ export const useRecipeStore = create<RecipeState>((set, get) => ({
   },
 
   select: (recipeId) => set({ selectedRecipeId: recipeId }),
+
+  /**
+   * Creates a standalone recipe, without requiring a schedule. The recipe and
+   * its initial ingredients are saved in one request.
+   */
+  create: async (input) => {
+    set({ creating: true, error: null });
+
+    try {
+      const created = await recipeService.create(input);
+      set((state) => ({
+        recipes: [created, ...state.recipes.filter((recipe) => recipe.id !== created.id)],
+        creating: false,
+        status: "ready",
+      }));
+      return created;
+    } catch (error) {
+      handleSessionError(error);
+      set({
+        creating: false,
+        error:
+          error instanceof ApiError ? error.message : "Unable to create the recipe.",
+      });
+      return null;
+    }
+  },
 
   /**
    * Updates a recipe and replaces it in the local list so every view reflects
@@ -107,6 +138,13 @@ export const useRecipeStore = create<RecipeState>((set, get) => ({
   clearError: () => set({ error: null }),
   reset: () => {
     generation++;
-    set({ recipes: [], status: "idle", error: null, selectedRecipeId: null, mutatingRecipeId: null });
+    set({
+      recipes: [],
+      status: "idle",
+      error: null,
+      selectedRecipeId: null,
+      mutatingRecipeId: null,
+      creating: false,
+    });
   },
 }));

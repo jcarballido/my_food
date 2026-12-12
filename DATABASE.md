@@ -165,7 +165,7 @@ The database package will provide database connectivity and reusable database ac
 Requirements:
 - Use Drizzle ORM for database operations.
 - Keep database queries and schema definitions within the database package.
-- Expose appropriate database access methods for server consumption, including support for transactional operations required by server workflows (e.g. atomically creating a recipe with ingredients and an initial schedule for `POST /api/recipes/with-schedule`) without embedding application-level business logic or authorization.
+- Expose appropriate database access methods for server consumption, including support for transactional operations required by server workflows (e.g. atomically creating a recipe with its initial ingredients for `POST /api/recipes`, and with an initial schedule for `POST /api/recipes/with-schedule`) without embedding application-level business logic or authorization.
 - Expose access methods sufficient for recipe/ingredient/schedule CRUD and calendar-month schedule overlap queries as specified by the server contract.
 - Do not expose raw database connections to the UI.
 - Avoid duplicating business logic between database and server packages.

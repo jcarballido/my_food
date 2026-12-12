@@ -23,14 +23,17 @@ import { useCalendarStore } from "./stores/calendarStore.js";
 export function App() {
   const status = useAuthStore((state) => state.status);
   const session = useAuthStore((state) => state.session);
+  const isDemo = useAuthStore((state) => state.isDemo);
   const setSession = useAuthStore((state) => state.setSession);
   const signOut = useAuthStore((state) => state.signOut);
 
   const loadRecipes = useRecipeStore((state) => state.load);
   const recipeError = useRecipeStore((state) => state.error);
+  const clearRecipeError = useRecipeStore((state) => state.clearError);
   const calendarError = useCalendarStore((state) => state.error);
   const drawerOpen = useUiStore((state) => state.drawerOpen);
   const toggleDrawer = useUiStore((state) => state.toggleDrawer);
+  const openRecipeCreate = useUiStore((state) => state.openRecipeCreate);
   const confirmDialog = useUiStore((state) => state.confirmDialog);
   const closeConfirmDialog = useUiStore((state) => state.closeConfirmDialog);
   const navigate = useUiStore((state) => state.navigate);
@@ -70,6 +73,7 @@ export function App() {
       useCalendarStore.getState().reset();
       useUiStore.setState({
         confirmDialog: null,
+        recipeCreateOpen: false,
         scheduleModalOpen: false,
         scheduleModalSchedule: null,
         scheduleModalRecipeId: null,
@@ -90,7 +94,7 @@ export function App() {
     );
   }
 
-  if (status === "unauthenticated" || !session) {
+  if (status === "unauthenticated" || (!session && !isDemo)) {
     return <LoginScreen />;
   }
 
@@ -104,6 +108,13 @@ export function App() {
     }
   };
 
+  const handleNewRecipe = () => {
+    navigate(() => {
+      clearRecipeError();
+      openRecipeCreate();
+    });
+  };
+
   return (
     <div className="flex h-full min-h-screen flex-col bg-transparent text-ink">
       <header className="flex items-center justify-between gap-4 border-b border-line/80 bg-cream/75 px-4 py-3.5 backdrop-blur-sm sm:px-6">
@@ -112,12 +123,42 @@ export function App() {
         </h1>
 
         <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-line bg-paper/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted sm:inline">
-            {session.user.email}
+          <span
+            className={`hidden rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] sm:inline ${
+              isDemo
+                ? "border-sage-ink/30 bg-sage-soft text-sage-ink"
+                : "border-line bg-paper/70 text-muted"
+            }`}
+            title={isDemo ? "Sample data; changes reset when the app reloads" : undefined}
+          >
+            {isDemo ? "Demo mode" : session?.user.email}
           </span>
+          <button
+            type="button"
+            onClick={handleNewRecipe}
+            className="btn-secondary"
+            aria-label="New recipe"
+            title="New recipe"
+          >
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              aria-hidden="true"
+            >
+              <path d="M10 4v12M4 10h12" strokeLinecap="round" />
+            </svg>
+            <span className="hidden sm:inline">New recipe</span>
+          </button>
           <ThemeToggle />
-          <button type="button" onClick={() => navigate(() => void signOut().catch(() => undefined))} className="btn-secondary">
-            Sign out
+          <button
+            type="button"
+            onClick={() => navigate(() => void signOut().catch(() => undefined))}
+            className="btn-secondary"
+          >
+            {isDemo ? "Exit demo" : "Sign out"}
           </button>
           <button
             type="button"
@@ -130,6 +171,12 @@ export function App() {
           </button>
         </div>
       </header>
+
+      {isDemo ? (
+        <div className="border-b border-sage-ink/20 bg-sage-soft/60 px-4 py-1.5 text-center text-[11px] font-medium text-sage-ink sm:px-6">
+          Demo mode — explore with sample data. Changes reset when the app reloads.
+        </div>
+      ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-5 lg:p-5">
         <CalendarPanel />

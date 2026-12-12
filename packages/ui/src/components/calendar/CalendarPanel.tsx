@@ -27,6 +27,7 @@ export function CalendarPanel() {
   const openConfirmDialog = useUiStore((state) => state.openConfirmDialog);
   const closeConfirmDialog = useUiStore((state) => state.closeConfirmDialog);
   const setDrawerOpen = useUiStore((state) => state.setDrawerOpen);
+  const closeRecipeCreate = useUiStore((state) => state.closeRecipeCreate);
   const setMonth = useCalendarStore((state) => state.setMonth);
   const navigate = useUiStore((state) => state.navigate);
 
@@ -59,11 +60,12 @@ export function CalendarPanel() {
   const handleSelectRecipe = useCallback(
     (recipeId: string) => {
       navigate(() => {
+        closeRecipeCreate();
         selectRecipe(recipeId);
         setDrawerOpen(true);
       });
     },
-    [selectRecipe, setDrawerOpen, navigate],
+    [selectRecipe, setDrawerOpen, closeRecipeCreate, navigate],
   );
 
   /**

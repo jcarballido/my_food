@@ -1,6 +1,6 @@
 import {
   createIngredient,
-  createRecipe,
+  createRecipeWithIngredients,
   createRecipeWithSchedule,
   createSchedule,
   deleteIngredient,
@@ -70,6 +70,10 @@ export interface IngredientInput {
   quantity?: string | null;
 }
 
+export interface CreateRecipeInput extends RecipeInput {
+  ingredients?: IngredientInput[];
+}
+
 export interface ScheduleInput {
   startDate: string;
   endDate: string;
@@ -89,16 +93,26 @@ export class RecipeService {
     return recipe;
   }
 
-  async createRecipe(input: RecipeInput, userId: string): Promise<RecipeWithIngredients> {
-    const recipe = await createRecipe(this.db, {
-      name: input.name,
-      notes: input.notes ?? null,
-      url: input.url ?? null,
-      icon: input.icon,
-      createdBy: userId,
-      updatedBy: userId,
+  async createRecipe(
+    input: CreateRecipeInput,
+    userId: string,
+  ): Promise<RecipeWithIngredients> {
+    const result = await createRecipeWithIngredients(this.db, {
+      recipe: {
+        name: input.name,
+        notes: input.notes ?? null,
+        url: input.url ?? null,
+        icon: input.icon,
+        createdBy: userId,
+        updatedBy: userId,
+      },
+      ingredients: (input.ingredients ?? []).map((ingredient) => ({
+        name: ingredient.name,
+        quantity: ingredient.quantity ?? null,
+      })),
     });
-    return { ...recipe, ingredients: [] };
+
+    return { ...result.recipe, ingredients: result.ingredients };
   }
 
   /**

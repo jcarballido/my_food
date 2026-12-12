@@ -27,6 +27,9 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
   const clearError = useRecipeStore((state) => state.clearError);
 
   const [showDetail, setShowDetail] = useState(false);
+  const creating = useUiStore((state) => state.recipeCreateOpen);
+  const openRecipeCreate = useUiStore((state) => state.openRecipeCreate);
+  const closeRecipeCreate = useUiStore((state) => state.closeRecipeCreate);
 
   // Selecting a recipe from the calendar reveals the details section.
   useEffect(() => {
@@ -35,13 +38,26 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
 
   const selected = recipes.find((recipe) => recipe.id === selectedRecipeId) ?? null;
 
+  const startCreating = () => {
+    clearError();
+    openRecipeCreate();
+  };
+
   return (
     <aside
       hidden={!open}
       className="flex w-full shrink-0 flex-col overflow-hidden rounded-[28px] border border-line bg-cream-deep/70 shadow-[0_28px_60px_-45px_rgba(0,0,0,0.45)] lg:w-96"
       aria-label="Recipes"
     >
-      {showDetail && selected ? (
+      {creating ? (
+        <RecipeCreate
+          onCancel={closeRecipeCreate}
+          onCreated={(recipe) => {
+            closeRecipeCreate();
+            select(recipe.id);
+          }}
+        />
+      ) : showDetail && selected ? (
         <RecipeDetail
           key={selected.id}
           recipe={selected}
@@ -52,14 +68,23 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
         />
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-line/80 px-4 py-4">
-            <div>
-              <div className="eyebrow">Your collection</div>
-              <h2 className="mt-0.5 text-xl font-medium text-ink">Recipes</h2>
+          <div className="border-b border-line/80 px-4 py-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="min-w-0">
+                <div className="eyebrow">Your collection</div>
+                <h2 className="mt-0.5 text-xl font-medium text-ink">Recipes</h2>
+              </div>
+              <span className="shrink-0 rounded-full bg-sage-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sage-ink">
+                {recipes.length} saved
+              </span>
             </div>
-            <span className="rounded-full bg-sage-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-sage-ink">
-              {recipes.length} saved
-            </span>
+            <button
+              type="button"
+              className="btn-primary mt-3 w-full py-2 text-sm"
+              onClick={startCreating}
+            >
+              New recipe
+            </button>
           </div>
 
           {error ? (
@@ -77,7 +102,7 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
           {status === "ready" && recipes.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
               <p className="text-sm leading-relaxed text-muted">
-                No recipes yet. Click any calendar date to create one.
+                No recipes yet. Create your first recipe to add it to your collection.
               </p>
             </div>
           ) : null}
@@ -352,6 +377,139 @@ function RecipeDetail({ recipe, onBack }: RecipeDetailProps) {
             onDeleteSchedule={handleDeleteSchedule}
           />
         )}
+      </div>
+    </div>
+  );
+}
+
+interface RecipeCreateProps {
+  onCancel: () => void;
+  onCreated: (recipe: Recipe) => void;
+}
+
+/**
+ * Standalone recipe entry.
+ *
+ * Creating a recipe here does not require scheduling it, so the same fields
+ * are available as when editing an existing recipe.
+ */
+function RecipeCreate({ onCancel, onCreated }: RecipeCreateProps) {
+  const create = useRecipeStore((state) => state.create);
+  const creating = useRecipeStore((state) => state.creating);
+  const error = useRecipeStore((state) => state.error);
+  const clearError = useRecipeStore((state) => state.clearError);
+  const setRecipeDirty = useUiStore((state) => state.setRecipeDirty);
+  const openConfirmDialog = useUiStore((state) => state.openConfirmDialog);
+  const closeConfirmDialog = useUiStore((state) => state.closeConfirmDialog);
+
+  const [name, setName] = useState("");
+  const [notes, setNotes] = useState("");
+  const [url, setUrl] = useState("");
+  const [icon, setIcon] = useState<RecipeIconName>("utensils");
+  const [ingredients, setIngredients] = useState<IngredientDraft[]>([]);
+
+  const isDirty =
+    name.length > 0 ||
+    notes.length > 0 ||
+    url.length > 0 ||
+    icon !== "utensils" ||
+    ingredients.length > 0;
+
+  useBeforeUnload(isDirty || creating);
+  useEffect(() => {
+    setRecipeDirty(isDirty);
+    return () => setRecipeDirty(false);
+  }, [isDirty, setRecipeDirty]);
+
+  const requestCancel = () => {
+    if (creating) return;
+    if (!isDirty) {
+      clearError();
+      onCancel();
+      return;
+    }
+    openConfirmDialog({
+      title: "Discard new recipe?",
+      message: "This recipe has not been saved yet.",
+      confirmLabel: "Discard recipe",
+      onConfirm: () => {
+        closeConfirmDialog();
+        clearError();
+        onCancel();
+      },
+    });
+  };
+
+  const handleSave = async () => {
+    const trimmedName = name.trim();
+    if (trimmedName.length === 0) return;
+
+    const created = await create({
+      name: trimmedName,
+      notes: notes.trim().length > 0 ? notes.trim() : null,
+      url: url.trim().length > 0 ? url.trim() : null,
+      icon,
+      ingredients: ingredients
+        .filter((ingredient) => ingredient.name.trim().length > 0)
+        .map((ingredient) => ({
+          name: ingredient.name.trim(),
+          quantity:
+            ingredient.quantity.trim().length > 0
+              ? ingredient.quantity.trim()
+              : null,
+        })),
+    });
+
+    if (created) onCreated(created);
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-line/80 px-4 py-3">
+        <div className="min-w-0">
+          <div className="eyebrow">Your collection</div>
+          <h2 className="mt-0.5 truncate text-xl font-medium text-ink">New recipe</h2>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={requestCancel}
+            disabled={creating}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => void handleSave()}
+            disabled={creating || name.trim().length === 0}
+          >
+            {creating ? "Creating…" : "Create"}
+          </button>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        {error ? <ErrorBanner message={error} onDismiss={clearError} /> : null}
+
+        <RecipeForm
+          name={name}
+          notes={notes}
+          url={url}
+          icon={icon}
+          ingredients={ingredients}
+          onNameChange={setName}
+          onNotesChange={setNotes}
+          onUrlChange={setUrl}
+          onIconChange={setIcon}
+          onIngredientsChange={setIngredients}
+        />
+
+        <p className="text-xs leading-relaxed text-muted">
+          The recipe is saved to your collection right away. You can schedule it from
+          any calendar date whenever you are ready.
+        </p>
       </div>
     </div>
   );

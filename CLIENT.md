@@ -59,7 +59,8 @@ Requirements:
 - Recipe details include icon, name, notes, URL, and ingredients.
 - Each recipe displays a Lucide icon. Recipes default to `utensils`; users can change it to `fish`, `beef`, or `egg` while editing.
 - The same icon appears in both the recipe list and the selected recipe's details.
-- Provide controls to edit and delete the selected recipe.
+- Provide controls to create, edit, and delete recipes.
+- New recipes can be added to the collection without creating a schedule.
 - Support collapsing and expanding the drawer.
 - Do not provide a scheduling action within the drawer. Scheduling is initiated exclusively through the calendar.
 
@@ -206,7 +207,8 @@ Recipe names must be unique.
 
 The UI should handle duplicate-name errors returned by the server and communicate them clearly to the user.
 
-Recipe creation is available through the scheduling modal.
+Recipe creation is available from the recipe drawer, either standalone or when
+using the new-recipe workflow in the scheduling modal.
 
 ### Recipe editing
 
@@ -399,6 +401,10 @@ Requirements:
 - Redirect unauthenticated users to the authentication interface.
 
 Client-side route protection is for user experience only. The server remains responsible for enforcing authentication and authorization.
+
+### Demo mode
+
+The authentication screen also offers a guest demo. Demo mode uses bundled sample recipes and an in-memory data service, so it requires no API, database, or Supabase session. All normal CRUD interactions remain available, but changes are temporary: reloading the app restores the sample data, and leaving the demo discards the changes. The sample data and demo service must be included in the frontend build, and demo mode must never fall through to real API requests.
 
 Never expose database credentials, service role keys, or server-only environment variables to the frontend.
 

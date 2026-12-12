@@ -29,6 +29,7 @@ export {
 export {
   createIngredient,
   createRecipe,
+  createRecipeWithIngredients,
   createRecipeWithSchedule,
   createSchedule,
   deleteIngredient,
@@ -53,6 +54,8 @@ export {
   type CreateRecipeIngredientInput,
   type CreateRecipeInput,
   type CreateRecipeScheduleInput,
+  type CreateRecipeWithIngredientsInput,
+  type CreateRecipeWithIngredientsResult,
   type CreateRecipeWithScheduleInput,
   type CreateRecipeWithScheduleResult,
   type DbExecutor,

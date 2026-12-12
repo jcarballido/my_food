@@ -1,8 +1,11 @@
 import { api } from "./api.js";
+import { demoCalendarService, demoRecipeService } from "./demo.js";
+import { isDemoMode } from "./demoMode.js";
 import type {
   CalendarRecipe,
   Ingredient,
   Recipe,
+  RecipeCreateInput,
   RecipeUpdateInput,
   RecipeWithScheduleInput,
   Schedule,
@@ -18,20 +21,19 @@ import type {
 
 export const recipeService = {
   async list(): Promise<Recipe[]> {
+    if (isDemoMode()) return demoRecipeService.list();
     const { recipes } = await api.get<{ recipes: Recipe[] }>("/api/recipes");
     return recipes;
   },
 
   async getById(id: string): Promise<Recipe> {
+    if (isDemoMode()) return demoRecipeService.getById(id);
     const { recipe } = await api.get<{ recipe: Recipe }>(`/api/recipes/${id}`);
     return recipe;
   },
 
-  async create(input: {
-    name: string;
-    notes: string | null;
-    url: string | null;
-  }): Promise<Recipe> {
+  async create(input: RecipeCreateInput): Promise<Recipe> {
+    if (isDemoMode()) return demoRecipeService.create(input);
     const { recipe } = await api.post<{ recipe: Recipe }>("/api/recipes", input);
     return recipe;
   },
@@ -41,6 +43,7 @@ export const recipeService = {
     recipe: Recipe;
     schedule: Schedule;
   }> {
+    if (isDemoMode()) return demoRecipeService.createWithSchedule(input);
     return api.post<{ recipe: Recipe; schedule: Schedule }>(
       "/api/recipes/with-schedule",
       input,
@@ -48,15 +51,18 @@ export const recipeService = {
   },
 
   async update(id: string, input: RecipeUpdateInput): Promise<Recipe> {
+    if (isDemoMode()) return demoRecipeService.update(id, input);
     const { recipe } = await api.patch<{ recipe: Recipe }>(`/api/recipes/${id}`, input);
     return recipe;
   },
 
   async remove(id: string): Promise<void> {
+    if (isDemoMode()) return demoRecipeService.remove(id);
     await api.delete<void>(`/api/recipes/${id}`);
   },
 
   async listIngredients(recipeId: string): Promise<Ingredient[]> {
+    if (isDemoMode()) return demoRecipeService.listIngredients(recipeId);
     const { ingredients } = await api.get<{ ingredients: Ingredient[] }>(
       `/api/recipes/${recipeId}/ingredients`,
     );
@@ -68,6 +74,7 @@ export const recipeService = {
     recipeId: string,
     input: { start_date: string; end_date: string; cook?: ScheduleCook | null },
   ): Promise<Schedule> {
+    if (isDemoMode()) return demoRecipeService.createSchedule(recipeId, input);
     const { schedule } = await api.post<{ schedule: Schedule }>(
       `/api/recipes/${recipeId}/schedules`,
       input,
@@ -85,6 +92,9 @@ export const recipeService = {
       cook?: ScheduleCook | null;
     },
   ): Promise<Schedule> {
+    if (isDemoMode()) {
+      return demoRecipeService.updateSchedule(recipeId, scheduleId, input);
+    }
     const { schedule } = await api.patch<{ schedule: Schedule }>(
       `/api/recipes/${recipeId}/schedules/${scheduleId}`,
       input,
@@ -94,10 +104,12 @@ export const recipeService = {
 
   /** Removes a single schedule while keeping the recipe itself intact. */
   async deleteSchedule(recipeId: string, scheduleId: string): Promise<void> {
+    if (isDemoMode()) return demoRecipeService.deleteSchedule(recipeId, scheduleId);
     await api.delete<void>(`/api/recipes/${recipeId}/schedules/${scheduleId}`);
   },
 
   async listSchedules(recipeId: string): Promise<Schedule[]> {
+    if (isDemoMode()) return demoRecipeService.listSchedules(recipeId);
     const { schedules } = await api.get<{ schedules: Schedule[] }>(
       `/api/recipes/${recipeId}/schedules`,
     );
@@ -108,6 +120,7 @@ export const recipeService = {
 export const calendarService = {
   /** Retrieves recipes scheduled within the given calendar month. */
   async getMonth(month: number, year: number, signal?: AbortSignal): Promise<CalendarRecipe[]> {
+    if (isDemoMode()) return demoCalendarService.getMonth(month, year);
     const { recipes } = await api.get<{ recipes: CalendarRecipe[] }>(
       `/api/calendar?month=${month}&year=${year}`,
       signal,

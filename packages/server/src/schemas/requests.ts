@@ -22,6 +22,11 @@ export const recipeBodySchema = z.object({
   icon: recipeIconSchema.optional(),
 });
 
+/** Body accepted by `POST /api/recipes`, which may include initial ingredients. */
+export const recipeCreateBodySchema = recipeBodySchema.extend({
+  ingredients: z.array(ingredientInputSchema).optional(),
+});
+
 export const recipeUpdateSchema = z
   .object({
     name: recipeNameSchema.optional(),

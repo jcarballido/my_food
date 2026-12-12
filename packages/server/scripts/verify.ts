@@ -227,6 +227,28 @@ async function main(): Promise<void> {
     assert.ok(!("ingredients" in recipe === false));
   });
 
+  await test("POST /api/recipes saves initial ingredients atomically", async ({
+    app: instance,
+  }) => {
+    const response = await instance.inject({
+      method: "POST",
+      url: "/api/recipes",
+      headers: auth,
+      payload: {
+        name: `With ingredients ${unique}`,
+        ingredients: [
+          { name: "Flour", quantity: "1/2 cup" },
+          { name: "Egg" },
+        ],
+      },
+    });
+    assert.equal(response.statusCode, 201);
+    const { recipe } = response.json();
+    assert.equal(recipe.ingredients.length, 2);
+    assert.equal(recipe.ingredients.find((i: any) => i.name === "Flour").quantity, "1/2 cup");
+    assert.equal(recipe.ingredients.find((i: any) => i.name === "Egg").quantity, null);
+  });
+
   await test("GET /api/recipes lists recipes with ingredients", async ({ app: instance }) => {
     const response = await instance.inject({ method: "GET", url: "/api/recipes", headers: auth });
     assert.equal(response.statusCode, 200);
