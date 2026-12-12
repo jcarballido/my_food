@@ -7,7 +7,7 @@ import { useCalendarStore } from "../../stores/calendarStore.js";
 import { recipeService } from "../../services/index.js";
 import { ApiError } from "../../services/api.js";
 import { addDays, daysBetween, daysInclusive, isValidIsoDate, toIsoDate } from "../../utils/date.js";
-import { handleSessionError } from "../../stores/authStore.js";
+import { handleSessionError, useAuthStore } from "../../stores/authStore.js";
 import { useBeforeUnload } from "../../hooks/useBeforeUnload.js";
 import type { ScheduleCook } from "../../types/api.js";
 
@@ -41,6 +41,7 @@ export function ScheduleModal() {
   const refreshCalendar = useCalendarStore((state) => state.load);
   const removeSchedule = useCalendarStore((state) => state.removeSchedule);
   const clearCalendarError = useCalendarStore((state) => state.clearError);
+  const isDemo = useAuthStore((state) => state.isDemo);
 
   const [workflow, setWorkflow] = useState<"existing" | "new">(mode);
   const [recipeId, setRecipeId] = useState<string>("");
@@ -562,21 +563,24 @@ export function ScheduleModal() {
             )}
           </div>
 
-          <div className="max-w-[12rem]">
-            <label className="label" htmlFor="schedule-cook">
-              Cook <span className="text-muted">(optional)</span>
-            </label>
-            <select
-              id="schedule-cook"
-              className="input"
-              value={cook}
-              onChange={(event) => setCook(event.target.value as ScheduleCook | "")}
-            >
-              <option value="">Not set</option>
-              <option value="J">J</option>
-              <option value="H">H</option>
-            </select>
-          </div>
+          {/* Demo mode keeps scheduling simple and omits the optional cook. */}
+          {!isDemo ? (
+            <div className="max-w-[12rem]">
+              <label className="label" htmlFor="schedule-cook">
+                Cook <span className="text-muted">(optional)</span>
+              </label>
+              <select
+                id="schedule-cook"
+                className="input"
+                value={cook}
+                onChange={(event) => setCook(event.target.value as ScheduleCook | "")}
+              >
+                <option value="">Not set</option>
+                <option value="J">J</option>
+                <option value="H">H</option>
+              </select>
+            </div>
+          ) : null}
 
           {calculatedDuration > 0 ? (
             <p className="text-sm text-muted">

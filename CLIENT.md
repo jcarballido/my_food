@@ -54,6 +54,7 @@ The drawer provides access to all saved recipes.
 Requirements:
 
 - Display a list of saved recipes.
+- Allow sorting the saved recipe list alphabetically, A–Z or Z–A.
 - Allow users to select a recipe.
 - Selecting a recipe displays its details as another section within the drawer.
 - Recipe details include icon, name, notes, URL, and ingredients.

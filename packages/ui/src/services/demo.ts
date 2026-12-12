@@ -204,7 +204,7 @@ function buildSeedRecipes(): DemoRecipe[] {
         ["Sesame seeds", "1 tsp"],
       ],
       [
-        schedule(misoSalmon, at(4), at(5), "J"),
+        schedule(misoSalmon, at(4), at(5)),
         schedule(misoSalmon, at(18), at(19)),
       ],
     ),
@@ -220,7 +220,7 @@ function buildSeedRecipes(): DemoRecipe[] {
         ["Rosemary", "2 sprigs"],
         ["Garlic", "3 cloves"],
       ],
-      [schedule(chicken, at(9), at(11), "H")],
+      [schedule(chicken, at(9), at(11))],
     ),
     makeRecipe(
       pancakes,
@@ -248,7 +248,7 @@ function buildSeedRecipes(): DemoRecipe[] {
         ["Garlic", "4 cloves"],
         ["Olive oil", "3 tbsp"],
       ],
-      [schedule(pasta, at(21), at(23), "J")],
+      [schedule(pasta, at(21), at(23))],
     ),
     makeRecipe(
       shakshuka,

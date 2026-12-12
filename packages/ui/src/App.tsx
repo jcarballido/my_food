@@ -172,11 +172,11 @@ export function App() {
         </div>
       </header>
 
-      {isDemo ? (
+      {/* {isDemo ? (
         <div className="border-b border-sage-ink/20 bg-sage-soft/60 px-4 py-1.5 text-center text-[11px] font-medium text-sage-ink sm:px-6">
           Demo mode — explore with sample data. Changes reset when the app reloads.
         </div>
-      ) : null}
+      ) : null} */}
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-5 lg:p-5">
         <CalendarPanel />

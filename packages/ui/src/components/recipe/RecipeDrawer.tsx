@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRecipeStore } from "../../stores/recipeStore.js";
 import { useCalendarStore } from "../../stores/calendarStore.js";
 import { useUiStore } from "../../stores/uiStore.js";
@@ -11,6 +11,13 @@ import { useBeforeUnload } from "../../hooks/useBeforeUnload.js";
 interface RecipeDrawerProps {
   open: boolean;
 }
+
+type RecipeSortOrder = "az" | "za";
+
+const RECIPE_SORT_OPTIONS = [
+  { value: "az", label: "A–Z", title: "Sort recipes A to Z" },
+  { value: "za", label: "Z–A", title: "Sort recipes Z to A" },
+] as const;
 
 /**
  * The collapsible recipe drawer.
@@ -27,6 +34,11 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
   const clearError = useRecipeStore((state) => state.clearError);
 
   const [showDetail, setShowDetail] = useState(false);
+  const [sortOrder, setSortOrder] = useState<RecipeSortOrder>("az");
+  const sortedRecipes = useMemo(() => {
+    const direction = sortOrder === "az" ? 1 : -1;
+    return [...recipes].sort((a, b) => direction * a.name.localeCompare(b.name));
+  }, [recipes, sortOrder]);
   const creating = useUiStore((state) => state.recipeCreateOpen);
   const openRecipeCreate = useUiStore((state) => state.openRecipeCreate);
   const closeRecipeCreate = useUiStore((state) => state.closeRecipeCreate);
@@ -78,13 +90,37 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
                 {recipes.length} saved
               </span>
             </div>
-            <button
-              type="button"
-              className="btn-primary mt-3 w-full py-2 text-sm"
-              onClick={startCreating}
-            >
-              New recipe
-            </button>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                className="btn-primary flex-1 py-2 text-sm"
+                onClick={startCreating}
+              >
+                New recipe
+              </button>
+              <div
+                className="flex shrink-0 rounded-full border border-line-strong bg-cream-deep/70 p-0.5"
+                role="group"
+                aria-label="Sort saved recipes"
+              >
+                {RECIPE_SORT_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setSortOrder(option.value)}
+                    aria-pressed={sortOrder === option.value}
+                    title={option.title}
+                    className={`rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                      sortOrder === option.value
+                        ? "bg-sage-dark text-white shadow-sm"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {error ? (
@@ -108,7 +144,7 @@ export function RecipeDrawer({ open }: RecipeDrawerProps) {
           ) : null}
 
           <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
-            {recipes.map((recipe) => (
+            {sortedRecipes.map((recipe) => (
               <li key={recipe.id}>
                 <button
                   type="button"
